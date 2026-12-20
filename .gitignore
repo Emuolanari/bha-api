@@ -1,0 +1,22 @@
+# Dependencies (reinstalled with npm install)
+node_modules/
+
+# Build output (regenerated with npm run build)
+dist/
+
+# Environment variables: contain passwords, never commit
+.env
+.env.*
+!.env.example
+
+# Logs and test coverage
+*.log
+coverage/
+
+# Personal Claude Code settings (shared agents in .claude/agents are committed)
+.claude/settings.local.json
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,36 @@
+# ${VARIABLES} below are filled in from the .env file automatically.
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:3306" # lets the API (or a DB client) on your Mac reach MySQL at localhost
+    volumes:
+      - db_data:/var/lib/mysql # keeps data when the container is removed
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro # creates tables on first start (empty volume only)
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_HOST: db # inside Docker, the database is reached by its service name, not localhost
+      DB_PORT: 3306
+    ports:
+      - "${PORT}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
