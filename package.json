@@ -15,8 +15,8 @@
   "type": "commonjs",
   "main": "index.ts",
   "scripts": {
-    "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest",
+    "test": "vitest run --passWithNoTests --exclude 'dist/**'",
+    "test:watch": "vitest --exclude 'dist/**'",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "dev": "nodemon --watch . --ext ts --exec tsx index.ts",
