@@ -29,6 +29,7 @@ An API for interacting with BHA (British Horseracing Authority) horse racing dat
    DB_USER=bha
    DB_PASSWORD=change_me
    DB_ROOT_PASSWORD=change_me_too
+   DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
    ```
 
 3. Start MySQL in Docker:
@@ -87,6 +88,7 @@ This builds the API image from the `Dockerfile` and starts it together with MySQ
 | `DB_HOST`, `DB_PORT` | MySQL host and port |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | MySQL database and credentials |
 | `DB_ROOT_PASSWORD` | MySQL root password (used by the Docker container) |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `true` lets the API fetch MySQL's RSA public key to log in without TLS. MySQL needs this after a restart, so set it for the local Docker database. Leave it unset for a hosted database, and connect over TLS instead |
 
 When hosting, set these in your hosting platform's environment settings instead of using a `.env` file.
 
