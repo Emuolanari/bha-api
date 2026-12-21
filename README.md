@@ -37,10 +37,16 @@ An API for interacting with BHA (British Horseracing Authority) horse racing dat
    docker compose up -d db
    ```
 
-   Optionally load fake test data (e.g. a test org with username `test` and password `test-pass`):
+   Optionally load fake test data (e.g. a test org with username `test` and password `test-pass`, plus sample courses and fixtures):
 
    ```sh
    npm run db:seed
+   ```
+
+   If your database volume was created before a table was added to `db/schema.sql`, the seed fails with `Table ... doesn't exist`. Apply the schema first (safe to re-run, it only creates missing tables):
+
+   ```sh
+   docker compose exec -T db sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < db/schema.sql
    ```
 
 4. Start the API in development mode (restarts when you change a file):
@@ -102,7 +108,7 @@ docker compose exec api node dist/scripts/createOrg.js "Acme Racing Ltd" acme 'a
 
 To revoke access, set `is_active = FALSE` on the organisation's row in the `organisations` table.
 
-The `organisations` table is created by `db/schema.sql` the first time the MySQL container starts. If the database volume already exists, run that file manually or reset the volume with `docker compose down -v` (this deletes all data).
+The tables in `db/schema.sql` (`organisations`, `courses`, `fixtures`) are created the first time the MySQL container starts with an empty volume. If the database volume already exists, apply that file manually (see step 3 of Getting started) or reset the volume with `docker compose down -v` (this deletes all data).
 
 Basic auth sends credentials with every request, so the hosted API must only be reachable over HTTPS.
 
@@ -112,3 +118,9 @@ Basic auth sends credentials with every request, so the hosted API must only be 
 | --- | --- | --- | --- |
 | GET | `/health` | No | Health check |
 | GET | `/me` | Yes | Returns the authenticated organisation |
+| GET | `/courses` | Yes | Lists courses, ordered by `P_CRSEID`. Paged with `?limit=` (1–100, default 50) and `?offset=` (default 0) |
+| GET | `/courses/:id` | Yes | Returns the course with this `P_CRSEID`, or 404 |
+| GET | `/fixtures` | Yes | Lists fixtures, ordered by `P_FIXID`. Paged like `/courses` |
+| GET | `/fixtures/:id` | Yes | Returns the fixture with this `P_FIXID`, or 404 |
+
+Lists return `{ "data": [...], "total": 100, "limit": 50, "offset": 0 }`. Single items return `{ "data": {...} }`. Fields use the source column names (`P_CRSEID`, `P_FIXDT`, ...), dates are `YYYY-MM-DD` strings, and blank values are `null`.

@@ -6,6 +6,8 @@ import morgan from "morgan";
 import compression from "compression";
 import { rateLimit } from "express-rate-limit";
 import { basicAuth } from "./middleware/basicAuth";
+import { coursesRouter } from "./routes/courses";
+import { fixturesRouter } from "./routes/fixtures";
 
 const app = express();
 
@@ -69,6 +71,9 @@ app.use(authFailureLimiter, basicAuth);
 app.get("/me", (req: Request, res: Response) => {
   res.json({ organisation: req.organisation });
 });
+
+app.use("/courses", coursesRouter);
+app.use("/fixtures", fixturesRouter);
 
 // ---- Fallbacks (must come after all routes) ----
 
