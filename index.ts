@@ -5,6 +5,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import compression from "compression";
 import { rateLimit } from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
+import { openApiSpec } from "./docs/openapi";
 import { basicAuth } from "./middleware/basicAuth";
 import { coursesRouter } from "./routes/courses";
 import { fixturesRouter } from "./routes/fixtures";
@@ -53,6 +55,13 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
+
+// Public: API docs. Swagger UI at /docs, and the raw OpenAPI spec (e.g. to import into Postman).
+// Trying requests from the docs still needs an org's username/password ("Authorize" button).
+app.get("/openapi.json", (_req: Request, res: Response) => {
+  res.json(openApiSpec);
+});
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 // Stricter limit on failed logins to slow down password guessing.
 // Only failed logins (401) count, so a logged-in org hitting e.g. a 404 isn't penalised

@@ -116,9 +116,13 @@ Basic auth sends credentials with every request, so the hosted API must only be 
 
 ## Endpoints
 
+Full, interactive docs are at http://localhost:3000/docs. Click **Authorize**, enter an organisation's username and password, then use **Try it out** on any endpoint. The spec lives in `docs/openapi.ts`.
+
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/health` | No | Health check |
+| GET | `/docs` | No | Interactive API docs (Swagger UI) |
+| GET | `/openapi.json` | No | The OpenAPI 3.1 spec behind `/docs`, e.g. to import into Postman |
 | GET | `/me` | Yes | Returns the authenticated organisation |
 | GET | `/courses` | Yes | Lists courses, ordered by `P_CRSEID`. Paged with `?limit=` (1–100, default 50) and `?offset=` (default 0) |
 | GET | `/courses/:id` | Yes | Returns the course with this `P_CRSEID`, or 404 |
